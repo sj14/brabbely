@@ -112,8 +112,10 @@ Find podcasts with + at the top, or import your subscriptions in the settings.</
     <string name="sleep_volume_reset_summary">Changing the volume restarts the running sleep timer</string>
     <string name="sleep_unlocked">Pause while the phone is unlocked</string>
     <string name="sleep_unlocked_summary">The timer only runs while the phone is locked and starts over each time it is unlocked</string>
-    <string name="pause_on_zero_volume">Pause at volume zero</string>
-    <string name="pause_on_zero_volume_summary">Turning the volume all the way down pauses playback; turning it up again within two minutes resumes it</string>
+    <string name="zero_volume">At volume zero</string>
+    <string name="zero_volume_summary">Turning the volume all the way down pauses playback. Turning it up again within the chosen time resumes playback where it went silent. Until then the episode keeps playing muted, because with the screen off Android only passes on the volume buttons while something plays.</string>
+    <string name="zero_volume_pause">Pause only</string>
+    <string name="zero_volume_resume">Pause, resume within %s</string>
     <string name="sleep_fade">Fade out</string>
     <string name="sleep_fade_summary">How long the volume is lowered slowly before playback pauses.</string>
     <string name="off">Off</string>

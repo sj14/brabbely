@@ -26,6 +26,9 @@ enum class ShakeSensitivity(val thresholdG: Float?) {
     LOW(1.8f),
 }
 
+/** See [AppSettings.zeroVolumeResumeSeconds]. */
+const val ZERO_VOLUME_OFF = -1
+
 data class AppSettings(
     val skipBackSeconds: Int = 10,
     val skipForwardSeconds: Int = 30,
@@ -34,7 +37,11 @@ data class AppSettings(
     val continueWithQueue: Boolean = true,
     /** An episode paused or left with at most this much remaining counts as played, 0 to turn off. */
     val markPlayedRemainingSeconds: Int = 30,
-    val pauseOnZeroVolume: Boolean = true,
+    /**
+     * What happens when the volume is turned all the way down: [ZERO_VOLUME_OFF] for nothing, 0 to
+     * pause, or for how many seconds turning the volume up again resumes playback.
+     */
+    val zeroVolumeResumeSeconds: Int = 120,
     val autoDownload: Boolean = false,
     val wifiOnly: Boolean = true,
     val deletePlayed: Boolean = true,
@@ -87,7 +94,7 @@ class SettingsRepository(context: Context) {
         val skipSilence = booleanPreferencesKey("skip_silence")
         val continueWithQueue = booleanPreferencesKey("continue_with_queue")
         val markPlayedRemaining = intPreferencesKey("mark_played_remaining")
-        val pauseOnZeroVolume = booleanPreferencesKey("pause_on_zero_volume")
+        val zeroVolumeResume = intPreferencesKey("zero_volume_resume_seconds")
         val sleepVolumeReset = booleanPreferencesKey("sleep_volume_reset")
         val sleepPauseWhileUnlocked = booleanPreferencesKey("sleep_pause_while_unlocked")
         val autoDownload = booleanPreferencesKey("auto_download")
@@ -117,7 +124,7 @@ class SettingsRepository(context: Context) {
             skipSilence = prefs.read(Keys.skipSilence) ?: defaults.skipSilence,
             continueWithQueue = prefs.read(Keys.continueWithQueue) ?: defaults.continueWithQueue,
             markPlayedRemainingSeconds = prefs.read(Keys.markPlayedRemaining) ?: defaults.markPlayedRemainingSeconds,
-            pauseOnZeroVolume = prefs.read(Keys.pauseOnZeroVolume) ?: defaults.pauseOnZeroVolume,
+            zeroVolumeResumeSeconds = prefs.read(Keys.zeroVolumeResume) ?: defaults.zeroVolumeResumeSeconds,
             sleepVolumeReset = prefs.read(Keys.sleepVolumeReset) ?: defaults.sleepVolumeReset,
             sleepPauseWhileUnlocked = prefs.read(Keys.sleepPauseWhileUnlocked) ?: defaults.sleepPauseWhileUnlocked,
             autoDownload = prefs.read(Keys.autoDownload) ?: defaults.autoDownload,
@@ -166,7 +173,7 @@ class SettingsRepository(context: Context) {
     suspend fun setSkipForward(seconds: Int) = store.edit { it[Keys.skipForward] = seconds }
     suspend fun setPlaybackSpeed(speed: Float) = store.edit { it[Keys.speed] = speed }
     suspend fun setSkipSilence(enabled: Boolean) = store.edit { it[Keys.skipSilence] = enabled }
-    suspend fun setPauseOnZeroVolume(enabled: Boolean) = store.edit { it[Keys.pauseOnZeroVolume] = enabled }
+    suspend fun setZeroVolumeResume(seconds: Int) = store.edit { it[Keys.zeroVolumeResume] = seconds }
     suspend fun setSleepVolumeReset(enabled: Boolean) = store.edit { it[Keys.sleepVolumeReset] = enabled }
     suspend fun setSleepPauseWhileUnlocked(enabled: Boolean) =
         store.edit { it[Keys.sleepPauseWhileUnlocked] = enabled }

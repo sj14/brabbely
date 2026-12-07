@@ -54,6 +54,7 @@ import io.github.sj14.brabbely.data.ShakeSensitivity
 import io.github.sj14.brabbely.data.SleepAutoMode
 import io.github.sj14.brabbely.playback.SLEEP_TIMER_MINUTES
 import io.github.sj14.brabbely.data.ThemeMode
+import io.github.sj14.brabbely.data.ZERO_VOLUME_OFF
 import io.github.sj14.brabbely.ui.LocalContainer
 import kotlinx.coroutines.launch
 import java.io.InputStream
@@ -69,6 +70,7 @@ private val FADE_SECONDS = listOf(0, 5, 10, 15, 30, 60)
 private val NEW_EPISODE_DAYS = listOf(3, 7, 14, 30, 60, 90)
 private val LIBRARY_COLUMNS = listOf(2, 3, 4, 5)
 private val MARK_PLAYED_SECONDS = listOf(0, 15, 30, 60, 120, 300)
+private val ZERO_VOLUME_RESUME_SECONDS = listOf(ZERO_VOLUME_OFF, 0, 10, 30, 60, 120, 300)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -180,11 +182,13 @@ fun SettingsScreen(onBack: () -> Unit, onOpenDownloads: () -> Unit) {
                 checked = settings.skipSilence,
                 onChange = { update { repo.setSkipSilence(it) } },
             )
-            SwitchSetting(
-                title = stringResource(R.string.pause_on_zero_volume),
-                summary = stringResource(R.string.pause_on_zero_volume_summary),
-                checked = settings.pauseOnZeroVolume,
-                onChange = { update { repo.setPauseOnZeroVolume(it) } },
+            ChoiceSetting(
+                title = stringResource(R.string.zero_volume),
+                description = stringResource(R.string.zero_volume_summary),
+                options = ZERO_VOLUME_RESUME_SECONDS,
+                selected = settings.zeroVolumeResumeSeconds,
+                label = { zeroVolumeLabel(it) },
+                onSelect = { update { repo.setZeroVolumeResume(it) } },
             )
             ChoiceSetting(
                 title = stringResource(R.string.mark_played_near_end),
@@ -398,6 +402,20 @@ private fun remainingLabel(seconds: Int): String = when {
     seconds == 0 -> stringResource(R.string.mark_played_at_end)
     seconds < 60 -> stringResource(R.string.remaining, pluralStringResource(R.plurals.seconds, seconds, seconds))
     else -> stringResource(R.string.remaining, pluralStringResource(R.plurals.minutes, seconds / 60, seconds / 60))
+}
+
+@Composable
+private fun zeroVolumeLabel(resumeSeconds: Int): String = when {
+    resumeSeconds == ZERO_VOLUME_OFF -> stringResource(R.string.off)
+    resumeSeconds == 0 -> stringResource(R.string.zero_volume_pause)
+    resumeSeconds < 60 -> stringResource(
+        R.string.zero_volume_resume,
+        pluralStringResource(R.plurals.seconds, resumeSeconds, resumeSeconds),
+    )
+    else -> stringResource(
+        R.string.zero_volume_resume,
+        pluralStringResource(R.plurals.minutes, resumeSeconds / 60, resumeSeconds / 60),
+    )
 }
 
 /** The display name of a folder chosen with the system file picker. */

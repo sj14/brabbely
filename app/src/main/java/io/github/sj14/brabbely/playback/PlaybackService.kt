@@ -24,6 +24,7 @@ import io.github.sj14.brabbely.BrabbelyApp
 import io.github.sj14.brabbely.MainActivity
 import io.github.sj14.brabbely.data.AppSettings
 import io.github.sj14.brabbely.data.SleepAutoMode
+import io.github.sj14.brabbely.data.ZERO_VOLUME_OFF
 import io.github.sj14.brabbely.data.db.EpisodeWithPodcast
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -151,11 +152,12 @@ class PlaybackService : MediaSessionService() {
 
     private fun onVolumeChanged(volume: Int, muted: Boolean) {
         if (settings.sleepVolumeReset) container.sleepTimer.reset()
-        if (!settings.pauseOnZeroVolume) return
+        val resumeSeconds = settings.zeroVolumeResumeSeconds
+        if (resumeSeconds == ZERO_VOLUME_OFF) return
 
         val silent = volume == 0 || muted
         if (silent && player.isPlaying && silentPause == null) {
-            startSilentPause()
+            if (resumeSeconds == 0) player.pause() else startSilentPause(resumeSeconds)
         } else if (!silent) {
             endSilentPause(resume = true)
         }
@@ -167,11 +169,11 @@ class PlaybackService : MediaSessionService() {
      * volume buttons while nothing plays, so a real pause could never be resumed by turning the
      * volume up again.
      */
-    private fun startSilentPause() {
+    private fun startSilentPause(resumeSeconds: Int) {
         val mediaId = player.currentMediaItem?.mediaId ?: return
         silentPause = SilentPause(mediaId, player.currentPosition)
         silentPauseTimeout = scope.launch {
-            delay(RESUME_AFTER_VOLUME_PAUSE_MS)
+            delay(resumeSeconds * 1000L)
             endSilentPause(resume = false)
         }
     }
@@ -417,7 +419,6 @@ class PlaybackService : MediaSessionService() {
         const val COMMAND_SEEK_TO = "seek_to"
         const val EXTRA_POSITION_MS = "position_ms"
         private const val POSITION_SAVE_INTERVAL_MS = 10_000L
-        private const val RESUME_AFTER_VOLUME_PAUSE_MS = 2 * 60_000L
 
         private fun skipBackIcon(seconds: Int) = when (seconds) {
             5 -> CommandButton.ICON_SKIP_BACK_5
