@@ -47,8 +47,9 @@ class PlaybackService : MediaSessionService() {
     private var settings = AppSettings()
     private var positionSaver: Job? = null
 
-    /** When playback was paused because the volume reached zero, so turning it up can resume it. */
-    private var pausedByVolumeAt: Long? = null
+    /** Where the volume reached zero, see startSilentPause. */
+    private var silentPause: SilentPause? = null
+    private var silentPauseTimeout: Job? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -111,6 +112,7 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        endSilentPause(resume = false)
         savePosition()
         container.sleepTimer.detach()
         scope.cancel()
@@ -152,16 +154,37 @@ class PlaybackService : MediaSessionService() {
         if (!settings.pauseOnZeroVolume) return
 
         val silent = volume == 0 || muted
-        if (silent && player.isPlaying) {
-            player.pause()
-            pausedByVolumeAt = System.currentTimeMillis()
-            return
+        if (silent && player.isPlaying && silentPause == null) {
+            startSilentPause()
+        } else if (!silent) {
+            endSilentPause(resume = true)
         }
-        val pausedAt = pausedByVolumeAt ?: return
-        if (!silent) {
-            pausedByVolumeAt = null
-            if (System.currentTimeMillis() - pausedAt < RESUME_AFTER_VOLUME_PAUSE_MS) player.play()
+    }
+
+    /**
+     * Pauses for the listener without pausing the player: it keeps playing muted and goes back to
+     * where the volume reached zero once the pause ends. With the screen off, Android ignores the
+     * volume buttons while nothing plays, so a real pause could never be resumed by turning the
+     * volume up again.
+     */
+    private fun startSilentPause() {
+        val mediaId = player.currentMediaItem?.mediaId ?: return
+        silentPause = SilentPause(mediaId, player.currentPosition)
+        silentPauseTimeout = scope.launch {
+            delay(RESUME_AFTER_VOLUME_PAUSE_MS)
+            endSilentPause(resume = false)
         }
+    }
+
+    /** Goes back to where the volume reached zero and, unless [resume], really pauses. */
+    private fun endSilentPause(resume: Boolean) {
+        val pause = silentPause ?: return
+        silentPause = null
+        silentPauseTimeout?.cancel()
+        silentPauseTimeout = null
+        // Seek first, so that the position saved on pausing is the one before the silence.
+        if (player.currentMediaItem?.mediaId == pause.mediaId) seekTo(pause.positionMs)
+        if (!resume) player.pause()
     }
 
     private fun startSleepTimerIfAutomatic() {
@@ -259,11 +282,9 @@ class PlaybackService : MediaSessionService() {
 
     private inner class PlayerListener : Player.Listener {
         override fun onIsPlayingChanged(isPlaying: Boolean) {
-            if (isPlaying) {
-                // Playback resumed some other way, so a later volume change must not resume it again.
-                pausedByVolumeAt = null
-                startSleepTimerIfAutomatic()
-            }
+            // Paused during the silence, for example by the user or the sleep timer.
+            if (!isPlaying && !player.playWhenReady) endSilentPause(resume = false)
+            if (isPlaying) startSleepTimerIfAutomatic()
             // Only a pause by the user counts, not a short stop while buffering.
             savePosition(markPlayedNearEnd = !player.playWhenReady)
             positionSaver?.cancel()
@@ -297,17 +318,31 @@ class PlaybackService : MediaSessionService() {
                         scope.launch { container.database.episodeDao().setDuration(episodeId, duration) }
                     }
                 }
-                Player.STATE_ENDED -> scope.launch {
-                    // Look up the next episode before the finished one leaves the queue.
-                    val next = nextInQueue(episodeId)
-                    container.repository.setPlayed(episodeId, true)
-                    val stop = container.sleepTimer.onEpisodeEnded()
-                    if (!stop && settings.continueWithQueue && next != null) play(next)
+                Player.STATE_ENDED -> {
+                    // The episode ran out while muted, so nobody heard its end.
+                    if (silentPause != null) {
+                        endSilentPause(resume = false)
+                        return
+                    }
+                    onEpisodeEnded(episodeId)
                 }
                 else -> Unit
             }
         }
+
+        private fun onEpisodeEnded(episodeId: Long) {
+            scope.launch {
+                // Look up the next episode before the finished one leaves the queue.
+                val next = nextInQueue(episodeId)
+                container.repository.setPlayed(episodeId, true)
+                val stop = container.sleepTimer.onEpisodeEnded()
+                if (!stop && settings.continueWithQueue && next != null) play(next)
+            }
+        }
     }
+
+    /** The episode and position at which the volume reached zero. */
+    private data class SilentPause(val mediaId: String, val positionMs: Long)
 
     private inner class SessionCallback : MediaSession.Callback {
         override fun onConnect(
