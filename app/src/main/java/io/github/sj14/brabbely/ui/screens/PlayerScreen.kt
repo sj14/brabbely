@@ -41,6 +41,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderColors
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -270,15 +271,17 @@ private fun SeekBar(position: Long, duration: Long, chapterStarts: List<Long>, o
     val shown = dragPosition?.toLong() ?: position
     val enabled = duration > 0
     val colors = SliderDefaults.colors()
+    val range = 0f..duration.toFloat().coerceAtLeast(1f)
+    val sliderState = remember(range) { SliderState(trackRange = range) }
+    sliderState.value = shown.toFloat().coerceIn(range)
     Column(Modifier.fillMaxWidth()) {
         Slider(
-            value = shown.toFloat().coerceIn(0f, duration.toFloat().coerceAtLeast(1f)),
+            state = sliderState,
             onValueChange = { dragPosition = it },
             onValueChangeFinished = {
                 dragPosition?.let { onSeek(it.toLong()) }
                 dragPosition = null
             },
-            valueRange = 0f..duration.toFloat().coerceAtLeast(1f),
             enabled = enabled,
             colors = colors,
             track = { sliderState ->

@@ -3,7 +3,7 @@
 
   # Same nixpkgs revision as the system flake, so shared packages (JDK, …)
   # are already in the store and not downloaded twice.
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/f68407657ad294471eb4b2e65d193df26edf729f";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/dd3cfcafd3168dacca0c76edcb40f60247041ade";
 
   outputs =
     { nixpkgs, ... }:
@@ -22,11 +22,11 @@
       buildToolsVersion = "37.0.0";
 
       androidComposition = pkgs.androidenv.composeAndroidPackages {
-        # 37.0 to compile against; 36 only for its emulator image,
-        # since there is no plain (non-Google) image for 37.0 yet.
+        # 37.1 to compile against; 36 only for its emulator image,
+        # the one the emulator in DEVELOPMENT.md is created with.
         platformVersions = [
           "36"
-          "37.0"
+          "37.1"
         ];
         buildToolsVersions = [ buildToolsVersion ];
         # The deprecated "tools" package is not needed and would pull in JDK 8.
