@@ -26,7 +26,7 @@ To test on a phone, enable USB debugging in the developer options of the phone a
 To use the emulator, create a virtual device once and start it:
 
 ```sh
-avdmanager create avd --name pixel --package "system-images;android-36;default;x86_64" --device pixel_8
+avdmanager create avd --name pixel --package "system-images;android-37.0;default;x86_64" --device pixel_8
 emulator -avd pixel
 ```
 

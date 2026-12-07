@@ -22,10 +22,10 @@
       buildToolsVersion = "37.0.0";
 
       androidComposition = pkgs.androidenv.composeAndroidPackages {
-        # 37.1 to compile against; 36 only for its emulator image,
-        # the one the emulator in DEVELOPMENT.md is created with.
+        # 37.1 to compile against; 37.0 for its emulator image,
+        # since there is no plain (non-Google) image for 37.1 yet.
         platformVersions = [
-          "36"
+          "37.0"
           "37.1"
         ];
         buildToolsVersions = [ buildToolsVersion ];
