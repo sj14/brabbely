@@ -159,15 +159,14 @@ fun SearchScreen(onBack: () -> Unit, onOpenPodcast: (Long) -> Unit) {
                     else -> LazyColumn {
                         items(list, key = { it.feedUrl }) { result ->
                             ListItem(
-                                headlineContent = {
-                                    Text(result.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                },
                                 supportingContent = {
                                     Text(result.author, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 },
                                 leadingContent = { Artwork(result.imageUrl, Modifier.size(56.dp), cornerRadius = 10.dp) },
                                 modifier = Modifier.clickable { open(result.feedUrl) },
-                            )
+                            ) {
+                                Text(result.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            }
                         }
                     }
                 }

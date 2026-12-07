@@ -390,9 +390,10 @@ fun SettingsScreen(onBack: () -> Unit, onOpenDownloads: () -> Unit) {
 
             Section(stringResource(R.string.section_about))
             ListItem(
-                headlineContent = { Text(stringResource(R.string.app_name)) },
                 supportingContent = { Text(stringResource(R.string.version, BuildConfig.VERSION_NAME)) },
-            )
+            ) {
+                Text(stringResource(R.string.app_name))
+            }
         }
     }
 }
@@ -440,29 +441,32 @@ private fun Section(title: String) {
 @Composable
 private fun SwitchSetting(title: String, checked: Boolean, onChange: (Boolean) -> Unit, summary: String? = null) {
     ListItem(
-        headlineContent = { Text(title) },
         supportingContent = summary?.let { { Text(it) } },
         trailingContent = { Switch(checked = checked, onCheckedChange = onChange) },
         modifier = Modifier.clickable { onChange(!checked) },
-    )
+    ) {
+        Text(title)
+    }
 }
 
 /** A setting that only explains something and cannot be changed here. */
 @Composable
 private fun InfoSetting(title: String, summary: String) {
     ListItem(
-        headlineContent = { Text(title) },
         supportingContent = { Text(summary) },
-    )
+    ) {
+        Text(title)
+    }
 }
 
 @Composable
 private fun ClickSetting(title: String, summary: String? = null, onClick: () -> Unit) {
     ListItem(
-        headlineContent = { Text(title) },
         supportingContent = summary?.let { { Text(it) } },
         modifier = Modifier.clickable(onClick = onClick),
-    )
+    ) {
+        Text(title)
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -471,10 +475,11 @@ private fun TimeSetting(title: String, minuteOfDay: Int, onSelect: (Int) -> Unit
     var open by remember { mutableStateOf(false) }
     val time = LocalTime.of(minuteOfDay / 60, minuteOfDay % 60)
     ListItem(
-        headlineContent = { Text(title) },
         supportingContent = { Text(time.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))) },
         modifier = Modifier.clickable { open = true },
-    )
+    ) {
+        Text(title)
+    }
     if (!open) return
     val state = rememberTimePickerState(
         initialHour = time.hour,
@@ -508,10 +513,11 @@ private fun <T> ChoiceSetting(
 ) {
     var open by remember { mutableStateOf(false) }
     ListItem(
-        headlineContent = { Text(title) },
         supportingContent = { Text(label(selected)) },
         modifier = Modifier.clickable { open = true },
-    )
+    ) {
+        Text(title)
+    }
     if (!open) return
     AlertDialog(
         onDismissRequest = { open = false },
@@ -523,7 +529,6 @@ private fun <T> ChoiceSetting(
                 }
                 for (option in options) {
                     ListItem(
-                        headlineContent = { Text(label(option)) },
                         leadingContent = { RadioButton(selected = option == selected, onClick = null) },
                         // The list item would otherwise draw its own background on top of the dialog's.
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
@@ -531,7 +536,9 @@ private fun <T> ChoiceSetting(
                             onSelect(option)
                             open = false
                         },
-                    )
+                    ) {
+                        Text(label(option))
+                    }
                 }
             }
         },

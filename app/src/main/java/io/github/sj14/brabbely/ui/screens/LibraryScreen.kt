@@ -248,14 +248,13 @@ private fun SearchResults(
             item(key = "podcasts-header") { SectionHeader(stringResource(R.string.podcasts)) }
             items(podcasts, key = { "podcast-${it.podcast.id}" }) { item ->
                 ListItem(
-                    headlineContent = {
-                        Text(item.podcast.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    },
                     leadingContent = {
                         Artwork(item.podcast.imageUrl, Modifier.size(56.dp), cornerRadius = 10.dp)
                     },
                     modifier = Modifier.clickable { onOpenPodcast(item.podcast.id) },
-                )
+                ) {
+                    Text(item.podcast.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
         if (!episodes.isNullOrEmpty()) {

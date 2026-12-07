@@ -102,7 +102,6 @@ internal fun ChapterSheet(
     LazyColumn {
         items(chapters) { chapter ->
             ListItem(
-                headlineContent = { Text(chapter.title) },
                 supportingContent = { Text(formatTime(chapter.startMs)) },
                 leadingContent = if (showImages) {
                     {
@@ -118,7 +117,9 @@ internal fun ChapterSheet(
                 },
                 colors = sheetItemColors(selected = chapter == current),
                 modifier = Modifier.clickable { onSelect(chapter) },
-            )
+            ) {
+                Text(chapter.title)
+            }
         }
     }
 }
@@ -135,10 +136,11 @@ private fun SheetTitle(text: String) {
 @Composable
 private fun SheetOption(text: String, selected: Boolean, onClick: () -> Unit) {
     ListItem(
-        headlineContent = { Text(text, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal) },
         colors = sheetItemColors(selected),
         modifier = Modifier.clickable(onClick = onClick),
-    )
+    ) {
+        Text(text, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
+    }
 }
 
 /** Highlights the selected entry of a sheet; the others are transparent, so the sheet's background shows. */
