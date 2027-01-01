@@ -1,0 +1,5 @@
+• Search your subscriptions for podcasts and episode titles.
+• Choose 2 to 5 podcasts per row in portrait mode.
+• Choose whether Brabbely pauses at zero volume and how long you have to turn the volume back up to resume, even with the screen off.
+• “Play next” now puts episodes right after the current one. “Add to queue” always puts them at the end.
+• After a restart, you can seek and switch chapters before pressing play.

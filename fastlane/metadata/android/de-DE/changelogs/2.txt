@@ -1,0 +1,5 @@
+• Durchsuche deine Abos nach Podcasts und Episodentiteln.
+• Wähle im Hochformat 2 bis 5 Podcasts pro Reihe.
+• Lege fest, ob Brabbely bei Lautstärke null pausiert und wie lange du durch Lauterdrehen fortsetzen kannst – auch bei ausgeschaltetem Bildschirm.
+• „Als Nächstes abspielen“ reiht Episoden direkt nach der laufenden ein. „Zur Warteschlange hinzufügen“ hängt sie immer ans Ende.
+• Nach einem Neustart kannst du schon vor dem Abspielen spulen und Kapitel wechseln.
